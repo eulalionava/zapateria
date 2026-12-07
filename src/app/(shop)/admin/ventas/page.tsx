@@ -15,6 +15,7 @@ export default async function VentasPage() {
   const totalProfit = sales.reduce((total: number, sale: any) => {
     return total + Number(sale.producto.price) - Number(sale.producto.priceFabric);
   }, 0);
+  console.log("productos:" + totalProducts);
 
   return (
     <div className="min-h-screen bg-gradient-to-r from-teal-300 to-red-300 p-6">
