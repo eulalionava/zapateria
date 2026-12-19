@@ -2,10 +2,12 @@
 
 import { IoChevronForwardSharp } from "react-icons/io5";
 import { useUserStore } from "../store";
+import { useRouter } from "next/navigation";
 
 
 export default function Menu() {
     const { isLogin,desactiveLogin } = useUserStore();
+    const router = useRouter();
 
     const showOnMobile = () => {
         const mobileMenu = document.getElementById("mobileMenu");
@@ -14,6 +16,11 @@ export default function Menu() {
 
     const CloseSesion = () => {
         desactiveLogin();
+    }
+
+    const goToHome = () => {
+        router.push("/");
+        showOnMobile();
     }
 
     return (
@@ -30,10 +37,15 @@ export default function Menu() {
 
             {/* <!-- Mobile Menu --> */}
             <div id="mobileMenu" className="md:hidden hidden bg-white shadow p-4 space-y-4">
-                <a href="/" className="flex items-center justify-between bg-gray-100 px-2 py-2 rounded-md text-gray-700">
+                <button
+                    type="button"
+                    onClick={goToHome}
+                    className="flex w-full items-center justify-between bg-gray-100 px-2 py-2 rounded-md text-gray-700"
+                >
                     <small className="text-sm">Inicio</small>
                     <IoChevronForwardSharp />
-                </a>
+                </button>
+
                 {!isLogin && (
                     <a href="/login" className="flex items-center justify-between bg-gray-100 px-2 py-2 rounded-md text-gray-700">
                         <small className="text-sm">Iniciar sesión</small>
@@ -43,10 +55,10 @@ export default function Menu() {
 
                 {isLogin && (
                     <>
-                        <a href="/admin" className="flex items-center justify-between bg-gray-100 px-2 py-2 rounded-md text-gray-700">
+                        <div onClick={()=>router.push("/admin")} className="flex items-center justify-between bg-gray-100 px-2 py-2 rounded-md text-gray-700">
                             <small className="text-sm">Administrar</small>
                             <IoChevronForwardSharp />
-                        </a>
+                        </div>
                         <div className="flex items-center justify-between bg-gray-100 px-2 py-2 rounded-md text-gray-700">
                             <a className="block" onClick={CloseSesion}>Cerrar sesion</a>
                             <IoChevronForwardSharp />
