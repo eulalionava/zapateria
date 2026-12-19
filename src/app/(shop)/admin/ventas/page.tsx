@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Swal from "sweetalert2";
 
 import { getSales } from "@/src/actions";
@@ -28,6 +29,7 @@ type Sale = {
 };
 
 export default function VentasPage() {
+  const router = useRouter();
   const [hasAccess, setHasAccess] = useState(false);
   const [sales, setSales] = useState<Sale[]>([]);
 
@@ -43,6 +45,8 @@ export default function VentasPage() {
           autocomplete: "off",
         },
         confirmButtonText: "Continuar",
+        showCancelButton: true,
+        cancelButtonText: "Cancelar",
         allowOutsideClick: false,
         allowEscapeKey: false,
         preConfirm: (code) => {
@@ -57,11 +61,13 @@ export default function VentasPage() {
 
       if (result.isConfirmed) {
         setHasAccess(true);
+      } else if (result.dismiss === Swal.DismissReason.cancel) {
+        router.push("/admin");
       }
     };
 
     requestAccess();
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     if (!hasAccess) return;
