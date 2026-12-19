@@ -75,7 +75,7 @@ export const ProductList = ({ limit, random = false, showCatalogLink = false }: 
                         <div className="pb-8 text-center">
                             <Link
                                 href="/listproducts"
-                                className="inline-flex rounded-md bg-black px-6 py-3 font-semibold text-white transition-colors hover:bg-gray-800"
+                                className="inline-flex rounded-md bg-[#0e7675] px-6 py-3 font-semibold text-white transition-colors hover:bg-gray-800"
                             >
                                 Ver catálogo completo
                             </Link>

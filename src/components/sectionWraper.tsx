@@ -4,13 +4,12 @@ import { useEffect, useState } from "react";
 
 
 import { Swiper, SwiperSlide } from 'swiper/react'
-import { Autoplay, FreeMode, Navigation, Pagination } from 'swiper/modules';
+import { Autoplay, Navigation } from 'swiper/modules';
 
 import 'swiper/css';
 import 'swiper/css/navigation'
 import { motion } from "motion/react"
 
-import { seed } from '@/src/seed/seed'
 import { GetProduct } from "../interfaces";
 import { getProducts } from "../actions";
 
@@ -38,7 +37,11 @@ export default function SectionWraper() {
                             width: '100%',
                         }}
                         navigation={true}
-                        modules={[Navigation]}
+                        autoplay={{
+                            delay: 30000,
+                            disableOnInteraction: false,
+                        }}
+                        modules={[Autoplay, Navigation]}
                         className="mySwiper flex"
                     >
                         {

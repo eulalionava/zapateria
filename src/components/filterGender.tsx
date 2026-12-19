@@ -24,7 +24,7 @@ export const FilterGender = () => {
     }
 
     return (
-        <>
+        <div className="sticky top-15 z-[5] bg-gray-100">
             <section className="flex gap-2 flex-wrap w-full justify-between md:justify-start p-3">
                 <div 
                     onClick={() => OnSelect('all')}
@@ -96,6 +96,6 @@ export const FilterGender = () => {
             <div className="px-3">
                 <h1 className="text-gray-400 font-bold">{rangesOfSizes[filterForGender]}</h1>
             </div>
-        </>
+        </div>
     )
 }
