@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Swal from 'sweetalert2'
 
 import { getCategories, getGenders, getTotalSizeByGender } from '@/src/actions';
@@ -8,6 +8,8 @@ import { useForm } from 'react-hook-form';
 import { IoArrowBackCircle } from "react-icons/io5";
 import { SpinnerLoading } from '@/src/components/SpinnerLoading';
 import { ModalProductosBySize } from '@/src/modals/ModalProductosBySize';
+
+const FILTERS_STORAGE_KEY = 'admin-tallas-filters';
 
 export default function TallasPage(){
   const [genders,setGenders] = useState<Gender[]>([]);
@@ -21,37 +23,56 @@ export default function TallasPage(){
 
   const { handleSubmit } = useForm();
 
+  const loadSizes = useCallback(async (selectedGender: string, selectedCategory: string) => {
+    setTotalSizes({});
+    setLoading(true);
+
+    try {
+      const resp = await getTotalSizeByGender(selectedGender, selectedCategory);
+      setTotalSizes(resp ?? {});
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   useEffect(()=>{
     const getActions = async()=>{
-        const getGendersResponse = await getGenders();
-        const getCategoriesResponse = await getCategories();
+
+        const [getGendersResponse, getCategoriesResponse] = await Promise.all([
+          getGenders(),
+          getCategories(),
+        ]);
         setGenders(getGendersResponse);
         setCategories(getCategoriesResponse);
+
+        const savedFilters = localStorage.getItem(FILTERS_STORAGE_KEY);
+        if (!savedFilters) return;
+
+        try {
+          const { gender: savedGender, category: savedCategory } = JSON.parse(savedFilters) as {
+            gender?: unknown;
+            category?: unknown;
+          };
+
+          if (typeof savedGender !== 'string' || savedGender === '') return;
+
+          const categoryFilter = typeof savedCategory === 'string' ? savedCategory : '';
+          setGender(savedGender);
+          setCategory(categoryFilter);
+          void loadSizes(savedGender, categoryFilter);
+        } catch {
+          localStorage.removeItem(FILTERS_STORAGE_KEY);
+        }
     }
-    getActions();  
-  },[]);
+    void getActions();
+    
+  },[loadSizes]);
 
   const onSubmit = async() => {
     if(gender === '') return Swal.fire('Busqueda invalida','Seleciona el genero como minimo filtro de tu busqueda','error');
 
-    setTotalSizes({})
-    setLoading(true);
-    const resp = await getTotalSizeByGender(gender,category)
-    console.log('resp',resp)
-
-    if(Object.keys(resp).length === 0){
-      setTotalSizes({})
-      setLoading(false);
-      return
-    }
-
-    for (const key in resp) {
-      setTotalSizes((prevState) => ({
-        ...prevState,
-        [key]: resp[key],
-      }));
-    }
-    setLoading(false);
+    localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify({ gender, category }));
+    await loadSizes(gender, category);
   }
 
   const onHandleSizeClick  = (size: string) => {
@@ -74,14 +95,14 @@ export default function TallasPage(){
           onSubmit={handleSubmit(onSubmit)}
         >
           <div className="max-w-sm mx-auto space-y-2">
-          <select className="w-full h-10 font-bold text-sm text-black bg-white rounded-md shadow-md" onChange={(e)=>setGender(e.target.value)}>
+          <select className="w-full h-10 font-bold text-sm text-black bg-white rounded-md shadow-md" value={gender} onChange={(e)=>setGender(e.target.value)}>
               <option value="">Seleccion el genero</option>
               {genders.map((gender:Gender)=>(
                   <option value={gender.id} key={gender.id}>{gender.name}</option>
               ))}
           </select>
 
-          <select className="w-full h-10 font-bold text-sm text-black bg-white rounded-md shadow-md" onChange={(e)=>setCategory(e.target.value)}>
+          <select className="w-full h-10 font-bold text-sm text-black bg-white rounded-md shadow-md" value={category} onChange={(e)=>setCategory(e.target.value)}>
               <option value="">Seleccion la categoria</option>
               {categories.map((category:Category)=>(
                   <option value={category.id} key={category.id}>{category.name}</option>
