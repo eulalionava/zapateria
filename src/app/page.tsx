@@ -1,8 +1,6 @@
 
 import { ProductList } from "@/src/components/product/productList";
 import SectionWraper from "@/src/components/sectionWraper";
-import { FilterGender } from "@/src/components/filterGender";
-// import ItemPromotion from "../components/ItemPromotion";
 
 export default function Home() {
 
@@ -12,9 +10,7 @@ export default function Home() {
       <SectionWraper/>
       
       <div>
-        {/* <ItemPromotion/> */}
-        <FilterGender/>
-        <ProductList/>
+        <ProductList limit={4} random showCatalogLink/>
       </div>
       
     </div>

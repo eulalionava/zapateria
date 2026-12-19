@@ -1,5 +1,11 @@
 
+"use client";
+
+import { useEffect, useState } from "react";
+import Swal from "sweetalert2";
+
 import { getSales } from "@/src/actions";
+import { SpinnerLoading } from "@/src/components/SpinnerLoading";
 
 const formatPrice = (price: number) =>
   new Intl.NumberFormat("es-MX", {
@@ -7,15 +13,79 @@ const formatPrice = (price: number) =>
     currency: "MXN",
   }).format(price);
 
-export default async function VentasPage() {
-  const response = await getSales();
+const ACCESS_CODE = "149319";
 
-  const sales = response ?? [];
+type Sale = {
+  id: string;
+  talla: string;
+  porcentajeDescuento: number;
+  active: boolean;
+  producto: {
+    price: number | string;
+    priceFabric: number | string;
+    images: string[];
+  };
+};
+
+export default function VentasPage() {
+  const [hasAccess, setHasAccess] = useState(false);
+  const [sales, setSales] = useState<Sale[]>([]);
+
+  useEffect(() => {
+    const requestAccess = async () => {
+      const result = await Swal.fire({
+        title: "Acceso a ventas",
+        text: "Ingresa el código para consultar todas las ventas.",
+        input: "password",
+        inputPlaceholder: "Código de acceso",
+        inputAttributes: {
+          inputMode: "numeric",
+          autocomplete: "off",
+        },
+        confirmButtonText: "Continuar",
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        preConfirm: (code) => {
+          if (code !== ACCESS_CODE) {
+            Swal.showValidationMessage("El código ingresado es incorrecto.");
+            return false;
+          }
+
+          return true;
+        },
+      });
+
+      if (result.isConfirmed) {
+        setHasAccess(true);
+      }
+    };
+
+    requestAccess();
+  }, []);
+
+  useEffect(() => {
+    if (!hasAccess) return;
+
+    const loadSales = async () => {
+      try {
+        const response = await getSales();
+        setSales(Array.isArray(response) ? (response as Sale[]) : []);
+      } catch {
+        Swal.fire("Error", "No se pudieron cargar las ventas.", "error");
+      }
+    };
+
+    loadSales();
+  }, [hasAccess]);
+
   const totalProducts = sales.length;
-  const totalProfit = sales.reduce((total: number, sale: any) => {
+  const totalProfit = sales.reduce((total, sale) => {
     return total + Number(sale.producto.price) - Number(sale.producto.priceFabric);
   }, 0);
-  console.log("productos:" + sales);
+
+  if (!hasAccess) {
+    return <div className="min-h-screen bg-gradient-to-r from-teal-300 to-red-300" />;
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-r from-teal-300 to-red-300 p-6">
@@ -25,11 +95,11 @@ export default async function VentasPage() {
 
       <div className="grid gap-4">
         {sales.length === 0 ? (
-          <div className="bg-white rounded-xl p-6 text-center shadow">
-            No existen ventas.
+          <div className="bg-white rounded-xl p-6 shadow">
+            <SpinnerLoading color="#000000" size={40} />
           </div>
         ) : (
-          sales.map((sale: any) => {
+          sales.map((sale) => {
             const priceFabric = Number(sale.producto.priceFabric);
             const price = Number(sale.producto.price);
             const profit = price - priceFabric;
