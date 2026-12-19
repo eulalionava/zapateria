@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { SpinnerLoading } from "@/src/components/SpinnerLoading";
 import { getProductosBySize } from "../actions";
 import Swal from 'sweetalert2'
+import Link from "next/link";
 
 interface Props{
     desactivar:()=>void,
@@ -15,7 +16,6 @@ interface Props{
 }
 
 export const ModalProductosBySize = ({desactivar,gender,category,size}:Props) => {
-    const [selectedSize, setSelectedSize] = useState('');
     const [loadingProducts, setLoadingProducts] = useState(false);
     const [products, setProducts] = useState<GetProduct[]>([]);
 
@@ -43,7 +43,7 @@ export const ModalProductosBySize = ({desactivar,gender,category,size}:Props) =>
         <Modal desactivar={desactivar}>
             <div className="p-6 overflow-y-auto max-h-[70vh]">
                 <h2 className="text-xl font-bold text-black mb-4 text-center">
-                    Productos talla {selectedSize}
+                    Productos talla {size}
                 </h2>
 
                 {loadingProducts ? (
@@ -55,9 +55,10 @@ export const ModalProductosBySize = ({desactivar,gender,category,size}:Props) =>
                 ) : (
                     <div className="grid grid-cols-2 gap-4">
                     {products.map((product) => (
-                        <div
+                        <Link
+                        href={`/productos/${product.id}`}
                         key={product.id}
-                        className="bg-gray-100 rounded-xl p-3 shadow hover:shadow-md transition"
+                        className="block rounded-xl bg-gray-100 p-3 shadow transition hover:shadow-md focus:outline-none focus:ring-4 focus:ring-teal-400"
                         >
                         <div className="h-32 flex items-center justify-center bg-white rounded-lg mb-2 overflow-hidden">
                             <img
@@ -69,7 +70,7 @@ export const ModalProductosBySize = ({desactivar,gender,category,size}:Props) =>
                         <h3 className="font-bold text-sm text-black truncate">{product.name}</h3>
                         <p className="text-gray-600 text-sm">{product.marca}</p>
                         <p className="text-green-600 font-bold">${product.price}</p>
-                        </div>
+                        </Link>
                     ))}
                     </div>
                 )}
